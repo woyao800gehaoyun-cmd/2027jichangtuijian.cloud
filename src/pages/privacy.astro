@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="隐私政策｜2027机场推荐"
+  description="2027机场推荐（2027jichangtuijian.cloud）隐私政策：说明纯静态站点的零注册特性、本地站内搜索与日志处理方式。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[{ name: '隐私政策', href: '/privacy/' }]}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span class="breadcrumb-sep">/</span><span aria-current="page">隐私政策</span>
+      </nav>
+      <span class="eyebrow">PRIVACY POLICY</span>
+      <h1 style="margin:0.5rem 0 0.85rem;">隐私政策</h1>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container" style="max-width:860px;">
+      <div class="prose">
+        <h2>1. 纯静态架构与数据最小化</h2>
+        <p>2027机场推荐采用纯静态网站架构（Astro + Cloudflare Pages），不设用户账号注册、不要求提交姓名或手机号，也不会主动收集个人身份敏感信息。</p>
+        <h2>2. 站内搜索（Pagefind）</h2>
+        <p>本站内置的 Pagefind 全文搜索完全在您的浏览器本地执行静态索引检索，您的搜索词不会发送到第三方搜索跟踪服务器。</p>
+        <h2>3. 外部链接</h2>
+        <p>当您点击前往第三方机场服务商或开源客户端项目主页（如 GitHub）时，请遵循目标网站的隐私政策，本站无法控制第三方站点的 Cookie 或数据收集行为。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

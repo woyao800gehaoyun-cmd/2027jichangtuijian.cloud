@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export interface HubArticleItem {
+  id: string;
+  title: string;
+  description: string;
+  primaryKeyword: string;
+  publishedAt: string;
+  updatedAt: string;
+  href: string;
+}
+
+export interface Props {
+  eyebrow: string;
+  title: string;
+  seoTitle: string;
+  description: string;
+  canonicalPath: string;
+  breadcrumbName: string;
+  lead: string;
+  articles: HubArticleItem[];
+  relatedHubs?: Array<{ label: string; href: string }>;
+}
+
+const {
+  eyebrow,
+  title,
+  seoTitle,
+  description,
+  canonicalPath,
+  breadcrumbName,
+  lead,
+  articles,
+  relatedHubs = [],
+} = Astro.props;
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: title,
+  numberOfItems: articles.length,
+  itemListElement: articles.map((a, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: a.title,
+    url: `https://2027jichangtuijian.cloud${a.href}`,
+  })),
+};
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={[{ name: breadcrumbName, href: canonicalPath }]}
+  jsonLd={itemListSchema}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">{breadcrumbName}</span>
+      </nav>
+      <span class="eyebrow">{eyebrow} · 收录 {articles.length} 篇专题</span>
+      <h1 style="margin:0.5rem 0 0.85rem;font-size:clamp(1.85rem,3.6vw,2.75rem);">{title}</h1>
+      <p class="section-lead">{lead}</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <slot name="before-list" />
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.35rem;">
+        {articles.map((art, i) => (
+          <article class="sidebar-card" style="margin:0;display:flex;flex-direction:column;border-top:3px solid var(--burgundy);background:var(--white);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
+              <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--burgundy);font-weight:700;">
+                NO.{String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="badge badge--gold">{art.primaryKeyword}</span>
+            </div>
+            <h2 style="font-size:1.18rem;margin:0 0 0.55rem;border:none;padding:0;">
+              <a href={art.href} style="text-decoration:none;color:var(--ink);">{art.title}</a>
+            </h2>
+            <p style="font-size:0.88rem;color:var(--muted);flex:1;">{art.description}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.85rem;padding-top:0.75rem;border-top:1px dashed var(--border);font-size:0.8rem;color:var(--muted);">
+              <span>更新于 {art.updatedAt}</span>
+              <a href={art.href} style="font-weight:600;text-decoration:none;">阅读全文 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {relatedHubs.length > 0 && (
+        <div class="sidebar-card" style="margin-top:2.5rem;">
+          <h3>相关专题入口</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            {relatedHubs.map((h) => (
+              <a href={h.href} class="btn btn--outline btn--sm">{h.label}</a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

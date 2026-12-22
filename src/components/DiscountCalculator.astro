@@ -1,0 +1,134 @@
+---
+---
+<div class="calc-card" id="discount-calculator">
+  <div class="calc-card__head">
+    <span class="eyebrow">DISCOUNT CALCULATOR · 8折规则试算</span>
+    <h3 style="margin:0.4rem 0 0.25rem;font-size:1.2rem;">机场套餐折后价与每GB成本试算器</h3>
+    <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+      依据已确认规则：普通月付/普通年付享 8 折（× 0.8，年付可折上折）；年付小包不参与优惠码活动（维持原价）。实际支付价格以服务商结账页为准。
+    </p>
+  </div>
+
+  <div class="calc-grid">
+    <label class="calc-field">
+      <span>套餐类型</span>
+      <select id="calc-type">
+        <option value="monthly">普通月付套餐（支持8折）</option>
+        <option value="annual">普通年付套餐（支持折上折 8折）</option>
+        <option value="annual-small">年付小包（不参与优惠码，维持原价）</option>
+      </select>
+    </label>
+
+    <label class="calc-field">
+      <span>官方标价（人民币 ¥）</span>
+      <input id="calc-price" type="number" min="0" step="0.01" value="30" placeholder="例如 30" />
+    </label>
+
+    <label class="calc-field">
+      <span>套餐周期总流量（GB）</span>
+      <input id="calc-traffic" type="number" min="1" step="1" value="150" placeholder="例如 150" />
+    </label>
+  </div>
+
+  <div class="calc-output" aria-live="polite">
+    <div>
+      <span class="calc-out-label">适用规则</span>
+      <strong id="out-rule">原价 × 0.8（8折）</strong>
+    </div>
+    <div>
+      <span class="calc-out-label">折后参考价</span>
+      <strong id="out-price" style="color:var(--burgundy);font-family:var(--font-mono);font-size:1.25rem;">¥24.00</strong>
+    </div>
+    <div>
+      <span class="calc-out-label">预计节省</span>
+      <strong id="out-save" style="font-family:var(--font-mono);">¥6.00</strong>
+    </div>
+    <div>
+      <span class="calc-out-label">折后每GB参考成本</span>
+      <strong id="out-gb" style="font-family:var(--font-mono);">¥0.160/GB</strong>
+    </div>
+  </div>
+</div>
+
+<style>
+  .calc-card {
+    background: var(--paper-light);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--burgundy);
+    border-radius: var(--radius-sm);
+    padding: 1.4rem;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+    margin-top: 1.15rem;
+  }
+  .calc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .calc-field input,
+  .calc-field select {
+    padding: 0.58rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .calc-output {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+  .calc-out-label {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const typeEl = document.getElementById('calc-type');
+    const priceEl = document.getElementById('calc-price');
+    const trafficEl = document.getElementById('calc-traffic');
+    const outRule = document.getElementById('out-rule');
+    const outPrice = document.getElementById('out-price');
+    const outSave = document.getElementById('out-save');
+    const outGb = document.getElementById('out-gb');
+    if (!typeEl || !priceEl || !trafficEl) return;
+
+    function recalc() {
+      const type = typeEl.value;
+      const price = Math.max(0, parseFloat(priceEl.value) || 0);
+      const traffic = Math.max(0, parseFloat(trafficEl.value) || 0);
+      const isSmall = type === 'annual-small';
+      const finalPrice = isSmall ? price : Number((price * 0.8).toFixed(2));
+      const saved = Number((price - finalPrice).toFixed(2));
+      const perGb = traffic > 0 ? `¥${(finalPrice / traffic).toFixed(3)}/GB` : '—';
+
+      outRule.textContent = isSmall
+        ? '年付小包不参与优惠码（维持原价）'
+        : type === 'annual'
+          ? '年付折上折：标价 × 0.8'
+          : '普通月付8折：原价 × 0.8';
+      outPrice.textContent = `¥${finalPrice.toFixed(2)}`;
+      outSave.textContent = `¥${saved.toFixed(2)}`;
+      outGb.textContent = perGb;
+    }
+
+    typeEl.addEventListener('change', recalc);
+    priceEl.addEventListener('input', recalc);
+    trafficEl.addEventListener('input', recalc);
+    recalc();
+  })();
+</script>

@@ -1,0 +1,77 @@
+---
+import { getRankedBrands } from '../data/brands/index';
+
+const topBrands = getRankedBrands().slice(0, 5);
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <img
+          src="/brand/logo-horizontal-light.svg"
+          alt="2027机场推荐 AIRPORT INDEX 2027"
+          width="220"
+          height="40"
+          style="margin-bottom: 1rem;"
+        />
+        <p style="font-size:0.86rem;color:#DED7CB;line-height:1.7;">
+          2027机场推荐（AIRPORT INDEX 2027）致力于建设结构化、可持续更新的中文机场品牌数据库、年度排行榜、线路协议知识库与全平台客户端手册。
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>年度推荐与品牌</h4>
+        <ul class="footer-links">
+          <li><a href="/ranking/">2027机场排行榜</a></li>
+          <li><a href="/brands/">机场品牌数据库</a></li>
+          <li><a href="/pricing/">套餐价格与每GB成本</a></li>
+          <li><a href="/coupons/">8折优惠码与折扣规则</a></li>
+          <li><a href="/comparisons/">品牌横向对比</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>编辑推荐前五档案</h4>
+        <ul class="footer-links">
+          {topBrands.map((b) => (
+            <li>
+              <a href={b.profileUrl}>
+                No.{String(b.editorialRank).padStart(2, '0')} {b.name} 档案
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>技术与客户端中心</h4>
+        <ul class="footer-links">
+          <li><a href="/routes/">IEPL / BGP / 原生IP线路</a></li>
+          <li><a href="/protocols/">VLESS / Hysteria2 / 协议库</a></li>
+          <li><a href="/clients/">全平台客户端教程</a></li>
+          <li><a href="/ai/">ChatGPT / Claude / Gemini 指南</a></li>
+          <li><a href="/streaming/">流媒体解锁专题</a></li>
+          <li><a href="/faq/">连接故障与DNS排查</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>站点与合规信息</h4>
+        <ul class="footer-links">
+          <li><a href="/about/">关于本站与编辑原则</a></li>
+          <li><a href="/disclaimer/">免责声明与推广披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/search/">全站关键词搜索</a></li>
+          <li><a href="/rss.xml">RSS 订阅</a></li>
+          <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026–2027 2027机场推荐（2027jichangtuijian.cloud）· 保留所有权利</span>
+      <span>本站内容仅作信息整理与网络技术参考，不保证第三方服务可用性，实际价格以服务商结账页为准。</span>
+    </div>
+  </div>
+</footer>

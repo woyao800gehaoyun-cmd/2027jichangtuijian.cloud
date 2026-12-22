@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { clusters, clusterKeys, type ClusterKey } from '../../data/clusters';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const cluster of clusterKeys) {
+    const entries = await getCollection(cluster);
+    for (const entry of entries) {
+      paths.push({
+        params: { cluster, slug: entry.id },
+        props: { cluster, entry },
+      });
+    }
+  }
+  return paths;
+}
+
+const { cluster, entry } = Astro.props as {
+  cluster: ClusterKey;
+  entry: Awaited<ReturnType<typeof getCollection<ClusterKey>>>[number];
+};
+
+const meta = clusters[cluster];
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  seoTitle={entry.data.seoTitle}
+  description={entry.data.description}
+  category={entry.data.category}
+  clusterHref={`/${cluster}/`}
+  clusterLabel={meta.label}
+  primaryKeyword={entry.data.primaryKeyword}
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  author={entry.data.author}
+  dataSource={entry.data.dataSource}
+  answerFirst={entry.data.answerFirst}
+  headings={headings}
+  faq={entry.data.faq}
+  relatedLinks={entry.data.relatedLinks}
+  canonicalPath={`/${cluster}/${entry.id}/`}
+>
+  <Content />
+</ArticleLayout>

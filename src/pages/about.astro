@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { evaluationDimensions, rankingDisclosure } from '../data/rankings';
+---
+
+<BaseLayout
+  title="关于本站与编辑原则｜2027机场推荐 AIRPORT INDEX 2027"
+  description="了解2027机场推荐的年度定位、八大评价维度、数据来源分级标准、待核实标记规范以及推广关系披露原则。"
+  canonicalPath="/about/"
+  breadcrumbs={[{ name: '关于本站', href: '/about/' }]}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span class="breadcrumb-sep">/</span><span aria-current="page">关于本站</span>
+      </nav>
+      <span class="eyebrow">ABOUT · EDITORIAL STANDARDS</span>
+      <h1 style="margin:0.5rem 0 0.85rem;">关于 2027机场推荐（AIRPORT INDEX 2027）</h1>
+      <p class="section-lead">
+        2027机场推荐是面向中文用户的年度机场推荐与网络技术参考门户，聚焦品牌档案、套餐结构、线路协议、全平台客户端与 AI 网络环境。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container" style="max-width:860px;">
+      <div class="prose">
+        <h2>我们的核心原则</h2>
+        <p>{rankingDisclosure.orderNotice}</p>
+        <p>{rankingDisclosure.affiliateNotice}</p>
+
+        <h2>信息来源分级</h2>
+        <ul>
+          {rankingDisclosure.sourceTiers.map((t) => (
+            <li><strong>{t.label}：</strong>{t.desc}</li>
+          ))}
+        </ul>
+
+        <h2>八大推荐评价维度</h2>
+        <table>
+          <thead>
+            <tr><th>维度</th><th>优先级</th><th>评估重点</th><th>数据要求</th></tr>
+          </thead>
+          <tbody>
+            {evaluationDimensions.map((d) => (
+              <tr>
+                <td><strong>{d.name}</strong></td>
+                <td>{d.weightLabel}</td>
+                <td>{d.description}</td>
+                <td>{d.dataRequirement}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>反虚构承诺</h2>
+        <p>
+          在缺少公开独立实测数据或官方最新确认资料时，本站一律以“待核实”明确标注，不编造延迟毫秒数、丢包率百分比、在线率、客服平均响应分钟数或虚假用户评论。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DiscountCalculator from '../../components/DiscountCalculator.astro';
+import { brandCoupons, confirmedCouponPolicy } from '../../data/coupons/index';
+---
+
+<BaseLayout
+  title="2027机场优惠码与8折折扣规则｜月付/年付折上折说明｜2027机场推荐"
+  description="汇总2027机场推荐收录品牌的优惠码状态与8折计算规则：普通月付/普通年付允许8折（年付可折上折），年付小包不参与优惠码活动，提供一键复制与折后价试算。"
+  canonicalPath="/coupons/"
+  breadcrumbs={[{ name: '优惠码专区', href: '/coupons/' }]}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">优惠码与折扣规则</span>
+      </nav>
+      <span class="eyebrow">COUPON SYSTEM · 8折通用规则</span>
+      <h1 style="margin:0.5rem 0 0.85rem;font-size:clamp(1.85rem,3.6vw,2.75rem);">2027机场优惠码与折扣使用指南</h1>
+      <p class="section-lead">{confirmedCouponPolicy.formula}。{confirmedCouponPolicy.disclaimer}</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="sidebar-card" style="border-left:4px solid var(--burgundy);margin-bottom:2rem;">
+        <h3>已确认优惠规则细则</h3>
+        <ul style="padding-left:1.25rem;margin:0;font-size:0.92rem;">
+          <li><strong>普通优惠码折扣：</strong>统一 8 折（即 <code>原价 × 0.8</code>）。</li>
+          <li><strong>普通月付套餐：</strong>允许使用优惠码享受 8 折。</li>
+          <li><strong>普通年付套餐：</strong>允许在年付套餐价格基础上折上折（<code>年付价 × 0.8</code>）。</li>
+          <li><strong>年付小包：</strong>不参与优惠码活动，结账维持原价。</li>
+          <li><strong>价格声明：</strong>实际支付价格以服务商结账页面为准。</li>
+        </ul>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:2.25rem;">
+        <table class="index-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>优惠码</th>
+              <th>折扣规则</th>
+              <th>月付</th>
+              <th>普通年付折上折</th>
+              <th>年付小包</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brandCoupons.map((c) => (
+              <tr>
+                <td style="font-family:var(--font-mono);font-weight:700;color:var(--burgundy);">#{String(c.editorialRank).padStart(2, '0')}</td>
+                <td><a href={`/brands/${c.brandSlug}/`} style="font-weight:700;">{c.brandName}</a></td>
+                <td>
+                  {c.code ? (
+                    <code style="font-weight:700;color:var(--burgundy);">{c.code}</code>
+                  ) : (
+                    <span class="badge badge--pending">待核实填入</span>
+                  )}
+                </td>
+                <td>{c.discountLabel}</td>
+                <td><span class="badge badge--verified">可用</span></td>
+                <td><span class="badge badge--verified">可折上折</span></td>
+                <td><span class="badge badge--pending">不参与</span></td>
+                <td>
+                  {c.code ? (
+                    <button type="button" class="btn btn--primary btn--sm copy-coupon-btn" data-code={c.code}>复制优惠码</button>
+                  ) : (
+                    <a href={`/brands/${c.brandSlug}/`} class="btn btn--outline btn--sm">查看档案</a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <DiscountCalculator />
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('.copy-coupon-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const orig = btn.textContent;
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = orig), 1800);
+        } catch {
+          btn.textContent = code;
+        }
+      });
+    });
+  </script>
+</BaseLayout>

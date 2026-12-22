@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands, getRankedBrands, type BrandRecord } from '../../data/brands/index';
+import { getPackagesByBrand, formatPrice, formatCostPerGb } from '../../data/packages/index';
+import { confirmedCouponPolicy } from '../../data/coupons/index';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const brandPackages = getPackagesByBrand(brand.slug);
+const siblings = getRankedBrands().filter((b) => b.slug !== brand.slug).slice(0, 5);
+---
+
+<BaseLayout
+  title={`${brand.name} 品牌档案｜套餐价格、8折优惠码、线路资料与测评入口｜2027机场推荐`}
+  description={`${brand.name}（${brand.indexCode}）2027年度独立品牌档案，整理编辑推荐理由、套餐计费结构、8折优惠码规则、客户端支持、资料来源与待核实清单。`}
+  canonicalPath={brand.profileUrl}
+  breadcrumbs={[
+    { name: '机场数据库', href: '/brands/' },
+    { name: `${brand.name} 档案`, href: brand.profileUrl },
+  ]}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="/brands/">机场品牌数据库</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">{brand.name}</span>
+      </nav>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.5rem;">
+        <div>
+          <span class="eyebrow">{brand.indexCode} · 编辑推荐 No.{String(brand.editorialRank).padStart(2, '0')}</span>
+          <h1 style="margin:0.45rem 0 0.65rem;font-size:clamp(1.9rem,3.8vw,2.8rem);">{brand.name} 品牌档案</h1>
+          <p class="section-lead">{brand.tagline} · 定位：{brand.positioning}</p>
+        </div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a href={brand.reviewUrl} class="btn btn--primary">阅读 {brand.name} 深度测评</a>
+          {brand.affiliateUrl ? (
+            <a href={brand.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" class="btn btn--gold">前往官网注册</a>
+          ) : (
+            <span class="btn btn--outline" style="cursor:default;opacity:0.85;">官网推广链接待核实</span>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:2rem;">
+        <div class="sidebar-card" style="margin:0;">
+          <h3>编辑推荐理由</h3>
+          <p style="font-size:0.9rem;margin:0;">{brand.editorialReason}</p>
+        </div>
+        <div class="sidebar-card" style="margin:0;">
+          <h3>线路与客户端支持</h3>
+          <p style="font-size:0.88rem;margin-bottom:0.65rem;"><strong>线路资料：</strong>{brand.routeSummary}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            {brand.clientSupport.map((c) => <span class="badge badge--burgundy">{c}</span>)}
+          </div>
+        </div>
+        <div class="sidebar-card" style="margin:0;">
+          <h3>优惠码与核实状态</h3>
+          <p style="font-size:0.88rem;margin-bottom:0.5rem;">
+            <strong>优惠码：</strong>
+            {brand.couponCode ? (
+              <code>{brand.couponCode}</code>
+            ) : (
+              <span class="badge badge--pending">优惠码原文待核实</span>
+            )}
+          </p>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">{brand.couponRuleSummary}</p>
+          <p style="font-size:0.8rem;color:var(--muted);margin:0;">更新时间：{brand.lastUpdated}</p>
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:0.85rem;">{brand.name} 套餐结构与8折规则</h2>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1.15rem;">
+        {confirmedCouponPolicy.formula}。{confirmedCouponPolicy.disclaimer}
+      </p>
+
+      <div class="table-wrap" style="margin-bottom:2.25rem;">
+        <table class="index-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>周期</th>
+              <th>流量</th>
+              <th>原价</th>
+              <th>优惠码资格</th>
+              <th>折后参考价</th>
+              <th>每GB参考成本</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brandPackages.map((pkg) => (
+              <tr>
+                <td><strong>{pkg.packageName}</strong></td>
+                <td>{pkg.billingCycleLabel}</td>
+                <td>{pkg.trafficLabel}</td>
+                <td>{formatPrice(pkg.originalPrice)}</td>
+                <td>
+                  {pkg.isAnnualSmallPack ? (
+                    <span class="badge badge--pending">年付小包不参与</span>
+                  ) : (
+                    <span class="badge badge--verified">支持8折（×0.8）</span>
+                  )}
+                </td>
+                <td>{formatPrice(pkg.discountedPrice)}</td>
+                <td>{formatCostPerGb(pkg.costPerGb)}</td>
+                <td style="font-size:0.83rem;color:var(--muted);">{pkg.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2.25rem;">
+        <div class="sidebar-card" style="margin:0;">
+          <h3>关注亮点（消费者视角）</h3>
+          <ul style="padding-left:1.2rem;margin:0;font-size:0.9rem;">
+            {brand.pros.map((p) => <li style="margin-bottom:0.45rem;">{p}</li>)}
+          </ul>
+        </div>
+        <div class="sidebar-card" style="margin:0;">
+          <h3>风险与待核实项</h3>
+          <ul style="padding-left:1.2rem;margin:0;font-size:0.9rem;">
+            {brand.cons.map((c) => <li style="margin-bottom:0.45rem;">{c}</li>)}
+          </ul>
+          <p style="margin-top:0.85rem;font-size:0.82rem;color:var(--muted);margin-bottom:0;">
+            <strong>待核实字段：</strong>{brand.pendingFields.join('、')}
+          </p>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>横向对比其他品牌</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          {siblings.map((s) => (
+            <a href={s.profileUrl} class="btn btn--outline btn--sm">
+              #{String(s.editorialRank).padStart(2, '0')} {s.name}
+            </a>
+          ))}
+          <a href="/comparisons/" class="btn btn--primary btn--sm">进入品牌对比中心 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,206 @@
+---
+import BaseLayout, { type BreadcrumbItem } from './BaseLayout.astro';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface RelatedLink {
+  label: string;
+  href: string;
+}
+
+export interface Props {
+  title: string;
+  seoTitle?: string;
+  description: string;
+  category: string;
+  clusterHref: string;
+  clusterLabel: string;
+  primaryKeyword: string;
+  publishedAt: string;
+  updatedAt: string;
+  author?: string;
+  dataSource: string;
+  answerFirst: string;
+  headings?: HeadingItem[];
+  faq?: FaqItem[];
+  relatedLinks?: RelatedLink[];
+  canonicalPath: string;
+}
+
+const {
+  title,
+  seoTitle,
+  description,
+  category,
+  clusterHref,
+  clusterLabel,
+  primaryKeyword,
+  publishedAt,
+  updatedAt,
+  author = '2027机场推荐编辑部',
+  dataSource,
+  answerFirst,
+  headings = [],
+  faq = [],
+  relatedLinks = [],
+  canonicalPath,
+} = Astro.props;
+
+const siteOrigin = 'https://2027jichangtuijian.cloud';
+const pageTitle = seoTitle ? `${seoTitle}｜2027机场推荐` : `${title}｜2027机场推荐`;
+
+const breadcrumbs: BreadcrumbItem[] = [
+  { name: clusterLabel, href: clusterHref },
+  { name: title, href: canonicalPath },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'zh-CN',
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+  author: {
+    '@type': 'Organization',
+    name: author,
+    url: `${siteOrigin}/about/`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: '2027机场推荐',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteOrigin}/brand/logo-primary.svg`,
+    },
+  },
+  mainEntityOfPage: `${siteOrigin}${canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`}`,
+};
+
+const faqSchema =
+  faq.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }
+    : null;
+
+const jsonLd = faqSchema ? [articleSchema, faqSchema] : [articleSchema];
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <div class="container article-shell">
+    <article>
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href={clusterHref}>{clusterLabel}</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">{category}</span>
+        <h1 style="margin-top:0.55rem;">{title}</h1>
+        <div class="article-meta">
+          <span>核心主题：{primaryKeyword}</span>
+          <span>发布时间：{publishedAt}</span>
+          <span>最近核实更新：{updatedAt}</span>
+          <span>撰稿：{author}</span>
+        </div>
+      </header>
+
+      <section class="answer-first-box" aria-label="核心结论速览">
+        <div class="answer-first-box__label">ANSWER-FIRST · 核心结论</div>
+        <p style="margin-bottom:0;">{answerFirst}</p>
+      </section>
+
+      <div class="prose">
+        <slot />
+
+        {faq.length > 0 && (
+          <section id="faq" style="margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid var(--border);">
+            <h2 style="margin-top:0;border-bottom:none;">常见问题解答（FAQ）</h2>
+            {faq.map((item) => (
+              <div style="margin-bottom:1.15rem;padding:1rem 1.15rem;background:var(--paper-light);border:1px solid var(--border);border-radius:4px;">
+                <h3 style="margin-top:0;margin-bottom:0.45rem;font-size:1.02rem;">{item.question}</h3>
+                <p style="margin-bottom:0;font-size:0.93rem;color:var(--ink);">{item.answer}</p>
+              </div>
+            ))}
+          </section>
+        )}
+
+        <footer style="margin-top:2rem;padding-top:1.25rem;border-top:1px dashed var(--border);font-size:0.84rem;color:var(--muted);">
+          <p style="margin-bottom:0.4rem;"><strong>资料来源与核实说明：</strong>{dataSource}</p>
+          <p style="margin-bottom:0;"><strong>最后更新：</strong>{updatedAt} · 若官方套餐或线路策略有调整，以服务商实际页面为准。</p>
+        </footer>
+      </div>
+    </article>
+
+    <aside aria-label="文章导航与相关推荐">
+      {tocHeadings.length > 0 && (
+        <div class="sidebar-card">
+          <h3>文章目录</h3>
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li style={h.depth === 3 ? 'padding-left:0.85rem;' : undefined}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+            {faq.length > 0 && (
+              <li><a href="#faq">常见问题解答（FAQ）</a></li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {relatedLinks.length > 0 && (
+        <div class="sidebar-card">
+          <h3>相关延伸阅读</h3>
+          <ul class="toc-list">
+            {relatedLinks.map((link) => (
+              <li><a href={link.href}>→ {link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="sidebar-card" style="background:var(--burgundy-dark);color:var(--paper-light);border-color:var(--burgundy-dark);">
+        <h3 style="color:var(--gold-light);border-bottom-color:rgba(180,154,104,0.3);">2027 快捷入口</h3>
+        <ul class="toc-list">
+          <li><a href="/ranking/" style="color:#FAF8F3;">→ 2027年度机场排行榜</a></li>
+          <li><a href="/brands/" style="color:#FAF8F3;">→ 机场品牌数据库</a></li>
+          <li><a href="/pricing/" style="color:#FAF8F3;">→ 套餐价格与每GB测算</a></li>
+          <li><a href="/coupons/" style="color:#FAF8F3;">→ 8折优惠码规则与计算器</a></li>
+          <li><a href="/clients/" style="color:#FAF8F3;">→ 全平台客户端配置中心</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

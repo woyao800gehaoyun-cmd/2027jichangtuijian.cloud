@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)｜2027机场推荐"
+  description="您访问的页面不存在或已迁移，请返回2027机场推荐首页或使用站内搜索查找所需内容。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="section-block section-block--light" style="text-align:center;padding-block:5rem;">
+    <div class="container" style="max-width:640px;">
+      <div style="font-family:var(--font-serif);font-size:5rem;font-weight:700;color:var(--burgundy);line-height:1;">404</div>
+      <h1 style="margin:0.75rem 0;">未找到该页面</h1>
+      <p style="color:var(--muted);margin-bottom:1.75rem;">
+        您访问的链接可能已调整。您可以返回 2027机场推荐首页，或直接通过站内全文搜索定位所需品牌、线路或客户端指南。
+      </p>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+        <a href="/" class="btn btn--primary">返回首页</a>
+        <a href="/ranking/" class="btn btn--outline">查看2027排行榜</a>
+        <a href="/search/" class="btn btn--outline">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

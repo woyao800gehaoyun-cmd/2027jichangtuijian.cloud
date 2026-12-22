@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRankedBrands } from '../../data/brands/index';
+
+const rankedBrands = getRankedBrands();
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027机场品牌数据库',
+  numberOfItems: rankedBrands.length,
+  itemListElement: rankedBrands.map((b) => ({
+    '@type': 'ListItem',
+    position: b.editorialRank,
+    name: b.name,
+    url: `https://2027jichangtuijian.cloud${b.profileUrl}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2027机场品牌数据库｜机场大全、独立档案与资料核实状态｜2027机场推荐"
+  description="2027机场品牌数据库动态收录光年梯、极连云、快狸、边缘节点、速界等机场服务商独立档案，集中展示套餐状态、优惠码规则、客户端支持与待核实字段。"
+  canonicalPath="/brands/"
+  breadcrumbs={[{ name: '机场数据库', href: '/brands/' }]}
+  jsonLd={itemListSchema}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">机场品牌数据库</span>
+      </nav>
+      <span class="eyebrow">BRAND DATABASE · 动态收录 {rankedBrands.length} 家品牌</span>
+      <h1 style="margin:0.5rem 0 0.85rem;font-size:clamp(1.85rem,3.6vw,2.75rem);">2027机场品牌数据库</h1>
+      <p class="section-lead">
+        本数据库采用结构化动态模型，支持随时新增与更新机场品牌档案。当前排序沿用已确认的编辑推荐顺序，未获取官方原始数据或实测记录的字段均标注“待核实”。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="table-wrap">
+        <table class="index-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌档案</th>
+              <th>定位</th>
+              <th>优惠规则</th>
+              <th>核实状态</th>
+              <th>最近更新</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rankedBrands.map((b) => (
+              <tr>
+                <td><strong style="color:var(--burgundy);font-family:var(--font-mono);">#{String(b.editorialRank).padStart(2, '0')}</strong></td>
+                <td>
+                  <a href={b.profileUrl} style="font-weight:700;font-family:var(--font-serif);text-decoration:none;">{b.name}</a>
+                  <div style="font-size:0.75rem;color:var(--muted);">{b.indexCode}</div>
+                </td>
+                <td style="font-size:0.86rem;">{b.positioning}</td>
+                <td style="font-size:0.84rem;">{b.couponRuleSummary}</td>
+                <td>
+                  <span class="badge badge--pending">待核实 ({b.pendingFields.length} 项)</span>
+                </td>
+                <td style="font-family:var(--font-mono);font-size:0.82rem;">{b.lastUpdated}</td>
+                <td style="white-space:nowrap;">
+                  <a href={b.profileUrl} class="btn btn--outline btn--sm">档案</a>
+                  <a href={b.reviewUrl} style="margin-left:0.45rem;font-size:0.83rem;">测评 →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

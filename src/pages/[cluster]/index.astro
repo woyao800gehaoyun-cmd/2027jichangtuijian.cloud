@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import ClusterHub from '../../components/ClusterHub.astro';
+import { clusters, clusterKeys, type ClusterKey } from '../../data/clusters';
+import { brands } from '../../data/brands/index';
+
+export function getStaticPaths() {
+  return clusterKeys.map((cluster) => ({
+    params: { cluster },
+  }));
+}
+
+const cluster = Astro.params.cluster as ClusterKey;
+const meta = clusters[cluster];
+const entries = await getCollection(cluster);
+
+const brandRankMap = new Map(brands.map((b) => [b.slug, b.editorialRank]));
+
+const articles = entries
+  .map((e) => ({
+    id: e.id,
+    title: e.data.title,
+    description: e.data.description,
+    primaryKeyword: e.data.primaryKeyword,
+    publishedAt: e.data.publishedAt,
+    updatedAt: e.data.updatedAt,
+    brandSlug: e.data.brandSlug,
+    href: `/${cluster}/${e.id}/`,
+  }))
+  .sort((a, b) => {
+    if (cluster === 'reviews') {
+      const ra = a.brandSlug ? (brandRankMap.get(a.brandSlug) ?? 999) : 999;
+      const rb = b.brandSlug ? (brandRankMap.get(b.brandSlug) ?? 999) : 999;
+      if (ra !== rb) return ra - rb;
+    }
+    return b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id);
+  });
+---
+
+<ClusterHub
+  eyebrow={meta.eyebrow}
+  title={meta.title}
+  seoTitle={meta.seoTitle}
+  description={meta.description}
+  canonicalPath={`/${cluster}/`}
+  breadcrumbName={meta.label}
+  lead={meta.lead}
+  articles={articles}
+  relatedHubs={meta.relatedHubs}
+/>

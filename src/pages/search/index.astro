@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getKeywordsByCategory } from '../../data/keywords';
+
+const groupedKeywords = getKeywordsByCategory();
+---
+
+<BaseLayout
+  title="全站搜索｜2027机场推荐、品牌、套餐、线路、协议与客户端检索"
+  description="通过 Pagefind 站内全文检索2027机场推荐全部品牌档案、深度测评、套餐价格、8折优惠码、IEPL专线、Clash/小火箭客户端教程与AI网络指南。"
+  canonicalPath="/search/"
+  breadcrumbs={[{ name: '站内搜索', href: '/search/' }]}
+>
+  <section class="section-block section-block--light">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <span aria-current="page">全站关键词搜索</span>
+      </nav>
+      <span class="eyebrow">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1 style="margin:0.5rem 0 0.85rem;font-size:clamp(1.85rem,3.6vw,2.75rem);">站内全文搜索</h1>
+      <p class="section-lead">支持中文检索：机场品牌、套餐价格、优惠码、IEPL/BGP线路、VLESS/Hysteria2协议、全平台客户端与AI故障排查。</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+      <div id="pagefind-search" style="margin-bottom:2.5rem;"></div>
+      <noscript>
+        <p>请启用 JavaScript 以使用 Pagefind 即时全文搜索，或直接点击下方热门关键词索引。</p>
+      </noscript>
+
+      <h2 style="margin-bottom:1.25rem;">按分类浏览高频关键词索引</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;">
+        {Object.entries(groupedKeywords).map(([cat, list]) => (
+          <div class="sidebar-card" style="margin:0;">
+            <h3>{cat}（{list.length}）</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              {list.slice(0, 12).map((kw) => (
+                <a href={kw.targetUrl} class="badge badge--burgundy" style="text-decoration:none;">{kw.keyword}</a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('script');
+      s.src = '/pagefind/pagefind-ui.js';
+      s.onload = () => {
+        if (window.PagefindUI) {
+          const ui = new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            showImages: false,
+            translations: {
+              placeholder: '输入关键词，如：光年梯、IEPL、Clash Verge Rev、ChatGPT、8折优惠码...',
+              zero_results: '未找到与“[SEARCH_TERM]”相关的页面，请尝试更简短的关键词。',
+              many_results: '共找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+              one_result: '共找到 1 条与“[SEARCH_TERM]”相关的结果',
+            },
+          });
+          const q = new URLSearchParams(window.location.search).get('q');
+          if (q) ui.triggerSearch(q);
+        }
+      };
+      s.onerror = () => {
+        const el = document.getElementById('pagefind-search');
+        if (el) {
+          el.innerHTML = '<div class="sidebar-card">开发预览模式下尚未生成 Pagefind 索引，请执行 <code>npm run build</code> 后使用全文搜索，或点击下方关键词直达对应专题。</div>';
+        }
+      };
+      document.body.appendChild(s);
+    });
+  </script>
+</BaseLayout>

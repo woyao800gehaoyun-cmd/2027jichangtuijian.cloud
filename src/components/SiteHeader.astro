@@ -1,0 +1,96 @@
+---
+import { primaryNav } from '../data/navigation';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="header-top-bar">
+    <div class="container header-top-bar__inner">
+      <span>AIRPORT INDEX 2027 · 年度机场推荐与品牌年鉴</span>
+      <span>编辑透明披露：区分品牌资料、独立测试与待核实项 · 优惠规则：普通月/年付8折，年付小包不参与</span>
+    </div>
+  </div>
+
+  <div class="container header-main">
+    <a href="/" class="brand-link" aria-label="2027机场推荐首页">
+      <img src="/brand/logo-horizontal.svg" alt="2027机场推荐 AIRPORT INDEX 2027" width="220" height="40" />
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      {primaryNav.map((item) => {
+        const isCurrent = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+        return (
+          <div class="nav-item">
+            <a
+              href={item.href}
+              class="nav-link"
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              {item.label}
+              {item.children && <span aria-hidden="true" style="font-size:0.65rem;opacity:0.65;">▾</span>}
+            </a>
+            {item.children && (
+              <div class="nav-dropdown" role="menu">
+                {item.children.map((sub) => (
+                  <a href={sub.href} role="menuitem">{sub.label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="icon-btn" aria-label="站内搜索">
+        <span aria-hidden="true">⌕</span>
+        <span>搜索</span>
+      </a>
+      <button
+        type="button"
+        class="icon-btn mobile-menu-toggle"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="展开导航菜单"
+      >
+        菜单 ☰
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-drawer" aria-label="移动端导航">
+    <div class="container">
+      {primaryNav.map((item) => (
+        <div class="mobile-nav-group">
+          <a href={item.href}>{item.label}</a>
+          {item.children && (
+            <div class="mobile-nav-sub">
+              {item.children.map((sub) => (
+                <a href={sub.href}>{sub.label}</a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('mobile-menu-btn');
+    const drawer = document.getElementById('mobile-drawer');
+    if (!btn || !drawer) return;
+    btn.addEventListener('click', () => {
+      const open = drawer.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '关闭 ✕' : '菜单 ☰';
+    });
+  })();
+</script>
