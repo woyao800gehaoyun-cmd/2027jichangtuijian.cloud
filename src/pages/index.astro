@@ -263,23 +263,39 @@ const itemListSchema = {
                   <a href={brand.profileUrl} style="font-family:var(--font-serif);font-weight:700;font-size:1.02rem;text-decoration:none;">
                     {brand.name}
                   </a>
-                  <div style="margin-top:0.25rem;">
-                    <span class="badge badge--pending">资料待核实</span>
+                  <div style="margin-top:0.25rem;display:flex;gap:0.25rem;flex-wrap:wrap;">
+                    {brand.couponCode && (
+                      <button
+                        type="button"
+                        class="badge badge--gold copy-code-inline"
+                        data-code={brand.couponCode}
+                        style="cursor:pointer;font-family:var(--font-mono);"
+                        title="点击复制8折优惠码"
+                      >
+                        码: {brand.couponCode}
+                      </button>
+                    )}
                   </div>
                 </td>
-                <td style="max-width:300px;font-size:0.86rem;">{brand.editorialReason}</td>
+                <td style="max-width:290px;font-size:0.86rem;">
+                  <div>{brand.editorialReason}</div>
+                  <div style="margin-top:0.35rem;font-size:0.78rem;color:var(--burgundy);font-weight:600;">{brand.highlightPlan}</div>
+                </td>
                 <td style="white-space:nowrap;">
                   <strong>{brand.startingPriceLabel}</strong>
-                  <div style="font-size:0.75rem;color:var(--muted);">普通套餐8折</div>
+                  <div style="font-size:0.75rem;color:var(--muted);">年付可折上折</div>
                 </td>
-                <td style="max-width:210px;font-size:0.84rem;color:var(--muted);">{brand.routeSummary}</td>
+                <td style="max-width:200px;font-size:0.84rem;color:var(--muted);">{brand.routeSummary}</td>
                 <td style="font-size:0.84rem;">
                   {brand.suitableFor.slice(0, 2).join(' / ')}
                 </td>
                 <td style="white-space:nowrap;">
                   <div style="display:flex;flex-direction:column;gap:0.35rem;">
-                    <a href={brand.profileUrl} class="btn btn--outline btn--sm">品牌档案</a>
-                    <a href={brand.reviewUrl} style="font-size:0.8rem;text-align:center;">深度测评 →</a>
+                    {brand.affiliateUrl && (
+                      <a href={brand.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" class="btn btn--primary btn--sm">官网注册</a>
+                    )}
+                    <a href={brand.reviewUrl} class="btn btn--outline btn--sm">深度测评</a>
+                    <a href={brand.profileUrl} style="font-size:0.78rem;text-align:center;">品牌档案 →</a>
                   </div>
                 </td>
               </tr>
@@ -577,6 +593,23 @@ const itemListSchema = {
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    document.querySelectorAll('.copy-code-inline').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const orig = btn.textContent;
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = orig), 1600);
+        } catch {
+          btn.textContent = code;
+        }
+      });
+    });
+  </script>
 </BaseLayout>
 
 <style>

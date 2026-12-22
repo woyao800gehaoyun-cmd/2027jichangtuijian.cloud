@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DiscountCalculator from '../../components/DiscountCalculator.astro';
 import { brandCoupons, confirmedCouponPolicy } from '../../data/coupons/index';
+import { brands } from '../../data/brands/index';
+
+const brandUrlMap = new Map(brands.map((b) => [b.slug, b.affiliateUrl]));
 ---
 
 <BaseLayout
@@ -66,11 +69,14 @@ import { brandCoupons, confirmedCouponPolicy } from '../../data/coupons/index';
                 <td><span class="badge badge--verified">可用</span></td>
                 <td><span class="badge badge--verified">可折上折</span></td>
                 <td><span class="badge badge--pending">不参与</span></td>
-                <td>
+                <td style="white-space:nowrap;">
                   {c.code ? (
                     <button type="button" class="btn btn--primary btn--sm copy-coupon-btn" data-code={c.code}>复制优惠码</button>
                   ) : (
                     <a href={`/brands/${c.brandSlug}/`} class="btn btn--outline btn--sm">查看档案</a>
+                  )}
+                  {brandUrlMap.get(c.brandSlug) && (
+                    <a href={brandUrlMap.get(c.brandSlug)!} rel="nofollow sponsored noopener noreferrer" target="_blank" class="btn btn--outline btn--sm" style="margin-left:0.35rem;">前往官网</a>
                   )}
                 </td>
               </tr>

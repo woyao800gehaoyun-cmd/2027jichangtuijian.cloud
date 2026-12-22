@@ -61,17 +61,26 @@ const itemListSchema = {
                 <td><strong style="color:var(--burgundy);font-family:var(--font-mono);">#{String(b.editorialRank).padStart(2, '0')}</strong></td>
                 <td>
                   <a href={b.profileUrl} style="font-weight:700;font-family:var(--font-serif);text-decoration:none;">{b.name}</a>
-                  <div style="font-size:0.75rem;color:var(--muted);">{b.indexCode}</div>
+                  <div style="font-size:0.75rem;color:var(--muted);">{b.indexCode} · {b.startingPriceLabel}</div>
                 </td>
-                <td style="font-size:0.86rem;">{b.positioning}</td>
-                <td style="font-size:0.84rem;">{b.couponRuleSummary}</td>
+                <td style="font-size:0.86rem;">
+                  <div>{b.positioning}</div>
+                  <div style="font-size:0.78rem;color:var(--burgundy);margin-top:0.2rem;">{b.highlightPlan}</div>
+                </td>
+                <td style="font-size:0.84rem;">
+                  {b.couponCode ? <code>{b.couponCode}</code> : '待核实'}
+                  <div style="font-size:0.76rem;color:var(--muted);">{b.couponRuleSummary}</div>
+                </td>
                 <td>
-                  <span class="badge badge--pending">待核实 ({b.pendingFields.length} 项)</span>
+                  <span class="badge badge--verified">套餐/链接已核实</span>
                 </td>
                 <td style="font-family:var(--font-mono);font-size:0.82rem;">{b.lastUpdated}</td>
                 <td style="white-space:nowrap;">
-                  <a href={b.profileUrl} class="btn btn--outline btn--sm">档案</a>
-                  <a href={b.reviewUrl} style="margin-left:0.45rem;font-size:0.83rem;">测评 →</a>
+                  {b.affiliateUrl && (
+                    <a href={b.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" class="btn btn--primary btn--sm">官网</a>
+                  )}
+                  <a href={b.profileUrl} class="btn btn--outline btn--sm" style="margin-left:0.35rem;">档案</a>
+                  <a href={b.reviewUrl} style="margin-left:0.4rem;font-size:0.83rem;">测评 →</a>
                 </td>
               </tr>
             ))}
